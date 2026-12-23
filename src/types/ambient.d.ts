@@ -11,7 +11,8 @@ declare namespace NodeJS {
     [key: string]: string | undefined;
     NODE_ENV?: string;
     PORT?: string;
-    MONGO_URI?: string;
+    TURSO_DATABASE_URL?: string;
+    TURSO_AUTH_TOKEN?: string;
     JWT_SECRET?: string;
     OTP_SECRET?: string;
     RESEND_API_KEY?: string;
@@ -94,6 +95,8 @@ declare module "node:path" {
 declare module "fs" {
   export function existsSync(path: string): boolean;
   export function mkdirSync(path: string, options?: any): any;
+  export function readdirSync(path: string, options?: any): any[];
+  export function readFileSync(path: string, encoding: string): string;
   const _default: {
     existsSync: typeof existsSync;
     mkdirSync: typeof mkdirSync;

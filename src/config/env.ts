@@ -7,7 +7,8 @@ import { z } from "zod";
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z.coerce.number().default(8000),
-  MONGO_URI: z.string().default("mongodb://localhost:27017/begin_db"),
+  TURSO_DATABASE_URL: z.string().trim().default(""),
+  TURSO_AUTH_TOKEN: z.string().trim().default(""),
   JWT_SECRET: z.string().default("default_jwt_secret_dev_only"),
   RESEND_API_KEY: z.string().default("re_dummy_dev_key"),
   EMAIL_FROM: z.string().default("onboarding@resend.dev"),
@@ -18,11 +19,17 @@ const envSchema = z.object({
 
 const parsedEnv = envSchema.parse(process.env);
 
+// Local SQLite file, for development only. Production gets no fallback, so a
+// missing URL can never quietly write real data to a file on the server, and
+// tests get none, so they can never touch your development data.
+const defaultTursoUrl = parsedEnv.NODE_ENV === "development" ? "file:local.db" : "";
+
 /**
  * Interface describing database connection settings.
  */
 export interface DatabaseConfig {
-  mongoUri: string;
+  tursoUrl: string;
+  tursoAuthToken: string;
 }
 
 /**
@@ -79,7 +86,8 @@ export const config: AppConfig = {
   port: parsedEnv.PORT,
 
   database: {
-    mongoUri: parsedEnv.MONGO_URI,
+    tursoUrl: parsedEnv.TURSO_DATABASE_URL || defaultTursoUrl,
+    tursoAuthToken: parsedEnv.TURSO_AUTH_TOKEN,
   },
 
   jwt: {

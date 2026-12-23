@@ -1,7 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import config from "../config/env.ts";
-import Profile from "../modules/profiles/models/profile.model.ts";
+import authRepository from "../modules/auth/auth.repository.ts";
+import profileRepository from "../modules/profiles/profile.repository.ts";
 
 /**
  * Authentication and authorization middleware suite.
@@ -9,25 +10,38 @@ import Profile from "../modules/profiles/models/profile.model.ts";
  */
 
 export const attachUser = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  res.locals.user = null;
+
   const token = req.cookies?.token;
-  if (!token) {
-    res.locals.user = null;
+  if (!token) return next();
+
+  let decoded: any;
+  try {
+    decoded = jwt.verify(token, config.jwt.secret);
+  } catch {
+    // Invalid or expired token, so the visitor is simply not logged in
     return next();
   }
 
+  // Attach profile data if it exists. A database problem is passed on as an
+  // error, because the user is still logged in.
   try {
-    const decoded = jwt.verify(token, config.jwt.secret);
-    req.user = decoded;
+    const profile = await profileRepository.findByUserId(decoded.userId);
 
-    // Attach profile data if it exists
-    const profile = await Profile.findOne({ userId: decoded.userId });
+    // The account is gone, for example because the app now uses another database
+    if (!profile && !(await authRepository.findById(decoded.userId))) {
+      res.clearCookie("token");
+      return next();
+    }
+
+    req.user = decoded;
     res.locals.user = {
       ...decoded,
-      profile: profile || null,
+      profile,
       isOnboarded: profile?.isOnboarded || false,
     };
-  } catch {
-    res.locals.user = null;
+  } catch (error) {
+    return next(error);
   }
 
   next();

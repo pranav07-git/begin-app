@@ -2,22 +2,6 @@ Community for student founders built using [EJS](https://ejs.co/) and [Node.js](
 
 ## Getting Started
 
-First, run the development server:
-
-```bash
-npm run dev
-
-```
-
-Open [http://localhost:8000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `index.js`. The page auto-updates as you edit the file.
-
-
-
-
-## Getting Started
-
 ### 1. Install dependencies
 
 ```bash
@@ -30,13 +14,24 @@ cd web && npm install
 
 ### 2. Environment variables
 
-Copy `.env.example` to `.env` and fill in your values (`MONGO_URI`, `JWT_SECRET`, etc.):
+Copy `.env.example` to `.env` and fill in your values (`JWT_SECRET`, etc.):
 
 ```bash
 cp .env.example .env
 ```
 
-### 3. Run the development servers
+### 3. Create the database
+
+The app uses [Turso](https://turso.tech). In development it is a local file (`local.db`), so nothing needs to be installed:
+
+```bash
+npm run db:migrate    # Creates the tables. Run it again after pulling new migrations
+npm run seed          # Optional sample data
+```
+
+For a Turso cloud database, set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in `.env` first.
+
+### 4. Run the development servers
 
 Run the backend and frontend in separate terminals:
 
@@ -50,7 +45,9 @@ npm run dev
 cd web && npm run dev
 ```
 
-### 4. Production
+Open [http://localhost:8000](http://localhost:8000) for the backend's own pages, or the address the web app prints. The backend restarts by itself when you edit a file in `src/`. How the code is organized is described in [docs/backend-architecture.md](docs/backend-architecture.md).
+
+### 5. Production
 
 ```bash
 # Backend
@@ -60,7 +57,7 @@ npm start
 cd web && npm run build && npm start
 ```
 
-### 5. Useful scripts
+### 6. Useful scripts
 
 ```bash
 # Backend (repo root)
